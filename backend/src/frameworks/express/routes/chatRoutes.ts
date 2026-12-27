@@ -13,6 +13,7 @@ import { asyncHandler } from '../middleware/errorHandler';
 import { ChatRequest, ChatResponse } from '../../../shared/types';
 import { getLogger } from '../../../shared/logger/Logger';
 
+export default function createChatRoutes() {
 const router = Router();
 const logger = getLogger();
 
@@ -64,7 +65,7 @@ router.post(
  */
 router.get(
   '/health',
-  asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  asyncHandler(async (_req: Request, res: Response): Promise<void> => {
     res.status(200).json({
       status: 'healthy',
       service: 'chat',
@@ -73,5 +74,6 @@ router.get(
   })
 );
 
-export default router;
+return router;
+}
 

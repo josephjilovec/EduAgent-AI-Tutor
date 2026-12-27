@@ -5,17 +5,17 @@
  * and handles user interactions.
  */
 
-import { ChatMessage, ChatRequest, AgentPersona } from '../types';
+import { ChatMessage, ChatRequest } from '../types';
 import { chatApi } from '../services/api';
 import { ChatMessageComponent } from './ChatMessage';
 
 export class ChatInterface {
   private container: HTMLElement;
-  private messagesContainer: HTMLElement;
-  private inputForm: HTMLFormElement;
-  private messageInput: HTMLTextAreaElement;
-  private sendButton: HTMLButtonElement;
-  private loadingIndicator: HTMLElement;
+  private messagesContainer!: HTMLElement;
+  private inputForm!: HTMLFormElement;
+  private messageInput!: HTMLTextAreaElement;
+  private sendButton!: HTMLButtonElement;
+  private loadingIndicator!: HTMLElement;
   private conversationHistory: ChatMessage[] = [];
   private isProcessing: boolean = false;
 
@@ -56,7 +56,7 @@ export class ChatInterface {
               <textarea
                 id="message-input"
                 rows="1"
-                placeholder="Ask a question..."
+                aria-label="Question" placeholder="Ask a question..."
                 class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
                 maxlength="5000"
               ></textarea>
@@ -69,7 +69,7 @@ export class ChatInterface {
               </button>
             </form>
             <div id="loading-indicator" class="hidden mt-2 text-sm text-gray-500">
-              <span class="animate-pulse">AI agents are thinking...</span>
+              <span class="animate-pulse">Preparing tutor responses...</span>
             </div>
           </div>
         </div>
@@ -137,7 +137,7 @@ export class ChatInterface {
       // Prepare request
       const request: ChatRequest = {
         message: messageText,
-        conversationHistory: this.conversationHistory
+        conversationHistory: this.conversationHistory.slice(0, -1)
       };
 
       // Send to API
@@ -174,7 +174,7 @@ export class ChatInterface {
     }
 
     // Render message
-    const messageComponent = new ChatMessageComponent(message, this.messagesContainer);
+    const messageComponent = new ChatMessageComponent(message);
     const messageElement = messageComponent.render();
     this.messagesContainer.appendChild(messageElement);
 

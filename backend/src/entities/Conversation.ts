@@ -6,7 +6,7 @@
  */
 
 import { Message } from './Message';
-import { MessageRole, AgentPersona } from '../shared/types';
+import { MessageRole } from '../shared/types';
 
 /**
  * Conversation entity class
@@ -50,7 +50,7 @@ export class Conversation {
    * @throws {Error} If message is invalid or conversation is at capacity
    */
   addMessage(message: Message): void {
-    this.validateMessageAddition(message);
+    this.validateMessageAddition();
     this._messages.push(message);
     this._updatedAt = new Date();
   }
@@ -61,7 +61,7 @@ export class Conversation {
    * @param message - Message to validate
    * @throws {Error} If validation fails
    */
-  private validateMessageAddition(message: Message): void {
+  private validateMessageAddition(): void {
     // Check conversation history limit (configurable, default 50)
     const maxHistory = 100; // Can be injected via config
     if (this._messages.length >= maxHistory) {

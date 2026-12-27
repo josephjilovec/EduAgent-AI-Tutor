@@ -32,7 +32,7 @@ async function main(): Promise<void> {
 
     // Start server
     const port = config.get('port');
-    app.listen(port, () => {
+    app.listen(port, process.env.HOST || "127.0.0.1", () => {
       logger.info(`Server started successfully`, {
         port,
         environment: config.get('nodeEnv'),

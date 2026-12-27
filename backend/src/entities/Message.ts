@@ -48,7 +48,7 @@ export class Message {
    * @throws {Error} If content is invalid
    */
   private validateContent(content: string): void {
-    if (!content || typeof content !== 'string') {
+    if (typeof content !== 'string') {
       throw new Error('Message content must be a non-empty string');
     }
 

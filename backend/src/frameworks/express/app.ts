@@ -77,19 +77,20 @@ export function createApp(): Application {
   }
 
   // Health check endpoint
-  app.get('/health', (req, res) => {
+  app.get('/health', (_req, res) => {
     res.status(200).json({
       status: 'healthy',
       timestamp: new Date().toISOString(),
-      environment: config.get('nodeEnv')
+      environment: config.get('nodeEnv'),
+      mode: config.get('demoMode') ? 'demo' : 'gemini'
     });
   });
 
   // API routes
-  app.use('/api/chat', chatRoutes);
+  app.use('/api/chat', chatRoutes());
 
   // 404 handler for unknown routes
-  app.use((req, res, next) => {
+  app.use((req, _res, _next) => {
     throw new NotFoundError(`Route ${req.method} ${req.path} not found`);
   });
 
