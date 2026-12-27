@@ -14,7 +14,7 @@ import { ValidationError } from '../../../shared/errors/AppError';
  */
 export const validateChatRequest: ValidationChain[] = [
   body('message')
-    .trim()
+    .isString().bail().trim()
     .notEmpty()
     .withMessage('Message is required')
     .isString()
@@ -24,18 +24,16 @@ export const validateChatRequest: ValidationChain[] = [
   
   body('conversationHistory')
     .optional()
-    .isArray()
+    .isArray({ max: 50 })
     .withMessage('Conversation history must be an array'),
   
   body('conversationHistory.*.role')
-    .optional()
-    .isIn(['user', 'assistant', 'system'])
+    .isIn(['user', 'assistant'])
     .withMessage('Invalid message role'),
   
   body('conversationHistory.*.content')
-    .optional()
-    .isString()
-    .withMessage('Message content must be a string'),
+    .isString().bail().isLength({ min: 1, max: 10000 })
+    .withMessage('Message content must be a string of 1–10000 characters'),
   
   body('subject')
     .optional()
@@ -63,17 +61,14 @@ export const validateChatRequest: ValidationChain[] = [
  */
 export function checkValidation(
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ): void {
   const errors = validationResult(req);
   
   if (!errors.isEmpty()) {
     const errorMessages = errors.array().map(err => {
-      if ('msg' in err) {
-        return `${err.path}: ${err.msg}`;
-      }
-      return `${err.path}: Invalid value`;
+      return err.type === 'field' ? `${err.path}: ${err.msg}` : String(err.msg);
     }).join(', ');
 
     throw new ValidationError(errorMessages);

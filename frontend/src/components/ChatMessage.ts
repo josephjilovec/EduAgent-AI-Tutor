@@ -9,11 +9,9 @@ import { ChatMessage as ChatMessageType, AgentPersona } from '../types';
 
 export class ChatMessageComponent {
   private message: ChatMessageType;
-  private container: HTMLElement;
 
-  constructor(message: ChatMessageType, container: HTMLElement) {
+  constructor(message: ChatMessageType) {
     this.message = message;
-    this.container = container;
   }
 
   /**

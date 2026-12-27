@@ -72,6 +72,7 @@ export interface ErrorResponse {
 export interface AppConfig {
   port: number;
   nodeEnv: string;
+  demoMode: boolean;
   geminiApiKey: string;
   geminiModel: string;
   corsOrigin: string;

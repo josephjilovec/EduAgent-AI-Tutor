@@ -18,8 +18,9 @@ dotenv.config();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.string().regex(/^\d+$/).transform(Number).default('3000'),
-  GEMINI_API_KEY: z.string().min(1, 'GEMINI_API_KEY is required'),
-  GEMINI_MODEL: z.string().default('gemini-2.0-flash-exp'),
+  GEMINI_API_KEY: z.string().default(''),
+  DEMO_MODE: z.enum(['auto', 'true', 'false']).default('auto'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   RATE_LIMIT_WINDOW_MS: z.string().regex(/^\d+$/).transform(Number).default('900000'),
   RATE_LIMIT_MAX_REQUESTS: z.string().regex(/^\d+$/).transform(Number).default('100'),
@@ -38,7 +39,10 @@ class Config {
   constructor() {
     try {
       const env = envSchema.parse(process.env);
+      const demoMode = env.DEMO_MODE === 'true' || (env.DEMO_MODE === 'auto' && !env.GEMINI_API_KEY.trim());
+      if (!demoMode && !env.GEMINI_API_KEY.trim()) throw new Error('GEMINI_API_KEY required when DEMO_MODE=false');
       this.config = {
+        demoMode,
         port: env.PORT,
         nodeEnv: env.NODE_ENV,
         geminiApiKey: env.GEMINI_API_KEY,

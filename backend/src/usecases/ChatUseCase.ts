@@ -53,7 +53,7 @@ export class ChatUseCase {
 
       return responses;
     } catch (error) {
-      this.logger.error('Error in ChatUseCase.execute', { error, request });
+      this.logger.error('Error in ChatUseCase.execute', { errorType: error instanceof Error ? error.name : "unknown" });
       
       if (error instanceof ValidationError || error instanceof GeminiApiError) {
         throw error;
@@ -144,7 +144,7 @@ export class ChatUseCase {
       const exampleResponse = await this.generateAgentResponse(
         conversation,
         AgentPersona.EXAMPLE_PROVIDER,
-        'You are a practical teacher who provides real-world examples and applications. Focus on giving concrete examples that illustrate the concepts being discussed.'
+        'You are a practical teacher who provides real-world examples and applications. Focus on giving concrete examples that illustrate the concepts being discussed.' + (responses[0] ? `\nExplainer response for context: ${responses[0].message}` : '')
       );
       responses.push(exampleResponse);
     } catch (error) {
